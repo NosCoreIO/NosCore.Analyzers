@@ -19,8 +19,6 @@ namespace NosCore.Analyzers.Analyzers
             isEnabledByDefault: true,
             description: "The client already holds a translation of almost every line. Player-facing text comes from it or from a LanguageKey, never from a literal.");
 
-        private static readonly ImmutableHashSet<string> TextProperties = ImmutableHashSet.Create("Message", "Question", "Title", "Body");
-
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 
         public override void Initialize(AnalysisContext context)
@@ -34,7 +32,7 @@ namespace NosCore.Analyzers.Analyzers
         {
             var assignment = (ISimpleAssignmentOperation)context.Operation;
             if (assignment.Target is not IPropertyReferenceOperation { Property: var property }
-                || !TextProperties.Contains(property.Name)
+                || !TextHelper.TextProperties.Contains(property.Name)
                 || property.Type.SpecialType != SpecialType.System_String
                 || property.ContainingType.ContainingNamespace?.ToDisplayString() is not { } ns
                 || !ns.StartsWith("NosCore.Packets.ServerPackets", System.StringComparison.Ordinal)

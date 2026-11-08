@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
@@ -6,6 +7,8 @@ namespace NosCore.Analyzers.Analyzers
 {
     internal static class TextHelper
     {
+        public static readonly ImmutableHashSet<string> TextProperties = ImmutableHashSet.Create("Message", "Question", "Title", "Body");
+
         public static IOperation Unwrap(IOperation operation)
         {
             while (operation is IConversionOperation conversion)
