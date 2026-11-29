@@ -16,11 +16,14 @@ namespace NosCore.Packets.Attributes
     public class PacketIndexAttribute : System.Attribute {{ public PacketIndexAttribute(int index) {{ }} }}
 }}
 
+public enum Side {{ Left, Right }}
+
 public class InfoPacket
 {{
     [PacketIndex(0)] public byte Status {{ get; set; }}
     [PacketIndex(1)] public int Count {{ get; set; }}
     [PacketIndex(2)] public bool Enabled {{ get; set; }}
+    [PacketIndex(3)] public Side Side {{ get; set; }}
     public int Local {{ get; set; }}
 }}
 
@@ -33,7 +36,7 @@ public class Program
     }}
 }}";
 
-        private const int Line = 21;
+        private const int Line = 24;
 
         [DataTestMethod]
         [DataRow("Count", "flag ? 1 : 0")]
@@ -53,6 +56,8 @@ public class Program
         [DataRow("Count", "flag ? 2 : 1")]
         [DataRow("Count", "System.Convert.ToInt32(a)")]
         [DataRow("Local", "flag ? 1 : 0")]
+        [DataRow("Side", "flag ? Side.Right : Side.Left")]
+        [DataRow("Count", "(int)(flag ? Side.Right : Side.Left)")]
         public async Task OtherValuesAreNotReported(string property, string value)
         {
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, property, value));

@@ -59,8 +59,13 @@ namespace NosCore.Analyzers.Analyzers
 
         private static bool IsInteger(IOperation operation, long expected)
         {
-            var constant = TextHelper.Unwrap(operation).ConstantValue;
-            return constant.HasValue && constant.Value is sbyte or byte or short or ushort or int or uint or long
+            // A literal only: an enum member whose value is 0 or 1 already carries its meaning.
+            if (TextHelper.Unwrap(operation) is not ILiteralOperation { ConstantValue: { HasValue: true } constant })
+            {
+                return false;
+            }
+
+            return constant.Value is sbyte or byte or short or ushort or int or uint or long
                 && System.Convert.ToInt64(constant.Value, System.Globalization.CultureInfo.InvariantCulture) == expected;
         }
     }
