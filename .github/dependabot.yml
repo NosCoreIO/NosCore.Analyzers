@@ -5,6 +5,10 @@ updates:
   schedule:
     interval: daily
   open-pull-requests-limit: 10
+  ignore:
+    # The analyzer targets the oldest compiler it must load in; a newer Roslyn makes it fail to load there.
+    - dependency-name: "Microsoft.CodeAnalysis"
+    - dependency-name: "Microsoft.CodeAnalysis.CSharp"
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
