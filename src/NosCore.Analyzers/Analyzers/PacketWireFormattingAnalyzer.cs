@@ -30,7 +30,7 @@ namespace NosCore.Analyzers.Analyzers
             context.EnableConcurrentExecution();
             context.RegisterCompilationStartAction(start =>
             {
-                var packetIndex = start.Compilation.GetTypeByMetadataName("NosCore.Packets.Attributes.PacketIndexAttribute");
+                var packetIndex = start.Compilation.GetTypeByMetadataName(PacketPropertyHelper.PacketIndexMetadataName);
                 if (packetIndex != null)
                 {
                     start.RegisterOperationAction(operation => Analyze(operation, packetIndex), OperationKind.SimpleAssignment);
@@ -43,7 +43,7 @@ namespace NosCore.Analyzers.Analyzers
             var assignment = (ISimpleAssignmentOperation)context.Operation;
             if (assignment.Target is not IPropertyReferenceOperation { Property: var property }
                 || TextHelper.TextProperties.Contains(property.Name)
-                || !IsSerialized(property, packetIndex))
+                || !PacketPropertyHelper.IsSerialized(property, packetIndex))
             {
                 return;
             }
@@ -53,19 +53,6 @@ namespace NosCore.Analyzers.Analyzers
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rule, assignment.Value.Syntax.GetLocation(), property.Name, reason));
             }
-        }
-
-        private static bool IsSerialized(IPropertySymbol property, INamedTypeSymbol packetIndex)
-        {
-            for (var current = property; current != null; current = current.OverriddenProperty)
-            {
-                if (current.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, packetIndex)))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private static string? Describe(IOperation value)
