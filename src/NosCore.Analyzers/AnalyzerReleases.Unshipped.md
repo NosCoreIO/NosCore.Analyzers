@@ -11,6 +11,8 @@ NosCoreIgnoredDaoResult | Reliability | Warning | IgnoredDaoResultAnalyzer
 NosCoreLogArguments | Usage | Warning | LogLanguageArgumentsAnalyzer
 NosCoreLogLiteral | Localization | Warning | LogLiteralAnalyzer
 NosCoreNullForgiving | Reliability | Warning | NullForgivingAnalyzer
+NosCorePacketBoolNumber | Design | Warning | PacketBoolNumberAnalyzer
+NosCorePacketMinusOne | Design | Warning | PacketMinusOneAnalyzer
 NosCorePacketText | Design | Warning | PacketTextAnalyzer
 NosCorePacketWireFormat | Design | Warning | PacketWireFormattingAnalyzer
 NosCorePlayerText | Localization | Warning | PlayerTextAnalyzer
