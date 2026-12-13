@@ -24,11 +24,12 @@ dotnet add package NosCore.Analyzers
 example with `TreatWarningsAsErrors` (which NosCore turns on), `WarningsAsErrors` or an `.editorconfig` severity.
 
 `NosCoreLogArguments` checks the messages read through an `ILogLanguageLocalizer<T>` indexer. It reads their text from
-the neutral `.resx` files the project passes as `AdditionalFiles`; without them the rule does not run:
+the neutral `.resx` files or the English `en.json` translation file the project passes as `AdditionalFiles`; without
+them the rule does not run. An `en.json` entry is either the text or an object whose `text` member is the text:
 
 ```xml
 <ItemGroup>
-  <AdditionalFiles Include="Resource/*.resx" />
+  <AdditionalFiles Include="Resource/Translations/en.json" />
 </ItemGroup>
 ```
 

@@ -18,7 +18,7 @@ namespace NosCore.Analyzers.Analyzers
             "Localization",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            description: "Log messages live in LocalizedResources.resx under a LogLanguageKey so they can be translated, never as literals in code.");
+            description: "Log messages live in the translation files under a LogLanguageKey so they can be translated, never as literals in code.");
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 
