@@ -39,6 +39,12 @@ namespace Microsoft.Extensions.Logging
     }}
 }}
 
+public static class LocalizedLoggerExtensions
+{{
+    public static void LogWarning(this ILogger logger, LocalizedString message, params object[] args) {{ }}
+    public static void LogWithTag(this ILogger logger, LocalizedString message, string tag, params object[] args) {{ }}
+}}
+
 public enum LogLanguageKey {{ NONE, TWO, NAMED, REPEAT, MISSING }}
 
 public class LocalizedString
@@ -135,6 +141,41 @@ public class Program
         }
 
         [TestMethod]
+        public async Task AProjectsOwnLoggerExtensionIsChecked()
+        {
+            const string statement = "logger.LogWarning(logLanguage[LogLanguageKey.TWO], 1)";
+            await VerifyAsync(statement, Expect(statement, "logLanguage[LogLanguageKey.TWO]", "TWO", 2, 1));
+        }
+
+        [TestMethod]
+        public async Task AnExtensionWithAParameterAfterTheMessageIsNotChecked()
+        {
+            await VerifyAsync("logger.LogWithTag(logLanguage[LogLanguageKey.TWO], \"tag\", 1, 2)");
+        }
+
+        [TestMethod]
+        [DataRow(@"{ ""NONE"": ""Item\q"" }")]
+        [DataRow(@"{ ""NONE"": Item }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""DEEP"": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] }")]
+        public async Task InvalidJsonIsIgnored(string json)
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("en.json", json));
+            await test.RunAsync();
+        }
+
+        [TestMethod]
+        public async Task JsonEscapesAndLiteralsAreRead()
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("en.json", @"{ ""NONE"": ""Item \"" \\ \/ found."", ""COUNT"": -1.5e3, ""FLAG"": true, ""EMPTY"": null }"));
+            test.ExpectedDiagnostics.Add(Expect(statement, "logLanguage[LogLanguageKey.NONE]", "NONE", 0, 2));
+            await test.RunAsync();
+        }
+
+        [TestMethod]
         public async Task ExtraArgumentsToTheLoggerAreReported()
         {
             const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
@@ -160,6 +201,54 @@ public class Program
         {
             const string statement = "logger.LogError(logLanguage[LogLanguageKey.TWO, 1])";
             await VerifyAsync(statement, Expect(statement, "logLanguage[LogLanguageKey.TWO, 1]", "TWO", 2, 1));
+        }
+
+        private const string Json = @"{
+  ""NONE"": ""Item not found."",
+  ""TWO"": { ""text"": ""Client {0} : {1} \u0022authenticated\u0022"", ""note"": ""check"" },
+  ""NAMED"": ""Session {SessionId} lost"",
+  ""REPEAT"": ""{User} logged in as {User}""
+}";
+
+        private static async Task VerifyJsonAsync(string statement, params DiagnosticResult[] expected)
+        {
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("Resource/Translations/en.json", Json));
+            test.TestState.AdditionalFiles.Add(("Resource/Translations/fr.json", @"{ ""NONE"": ""{0} {1} {2}"" }"));
+            test.ExpectedDiagnostics.AddRange(expected);
+            await test.RunAsync();
+        }
+
+        [TestMethod]
+        public async Task TheEnglishJsonTranslationIsRead()
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            await VerifyJsonAsync(statement, Expect(statement, "logLanguage[LogLanguageKey.NONE]", "NONE", 0, 2));
+        }
+
+        [TestMethod]
+        public async Task AJsonEntryWithANoteIsReadFromItsText()
+        {
+            const string statement = "logger.LogError(e, logLanguage[LogLanguageKey.TWO], 1)";
+            await VerifyJsonAsync(statement, Expect(statement, "logLanguage[LogLanguageKey.TWO]", "TWO", 2, 1));
+        }
+
+        [TestMethod]
+        [DataRow("logger.LogError(logLanguage[LogLanguageKey.TWO], 1, 2)")]
+        [DataRow("logger.LogError(logLanguage[LogLanguageKey.REPEAT], 1, 2)")]
+        [DataRow("logger.LogError(logLanguage[LogLanguageKey.NAMED], 7)")]
+        public async Task MatchingCountsFromJsonAreNotReported(string statement)
+        {
+            await VerifyJsonAsync(statement);
+        }
+
+        [TestMethod]
+        public async Task MalformedJsonIsIgnored()
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("en.json", @"{ ""NONE"": ""Item not found."""));
+            await test.RunAsync();
         }
 
         [DataTestMethod]

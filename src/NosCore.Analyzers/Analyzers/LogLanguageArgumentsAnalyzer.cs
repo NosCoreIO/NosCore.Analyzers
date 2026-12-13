@@ -12,7 +12,8 @@ namespace NosCore.Analyzers.Analyzers
 {
     /// <summary>
     /// Checks that a log message read from an ILogLanguageLocalizer gets as many arguments as its text has
-    /// placeholders. The texts come from the neutral .resx files passed to the compiler as AdditionalFiles.
+    /// placeholders. The texts come from the neutral .resx files, or the English en.json translation file, passed
+    /// to the compiler as AdditionalFiles.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public class LogLanguageArgumentsAnalyzer : DiagnosticAnalyzer
@@ -30,6 +31,7 @@ namespace NosCore.Analyzers.Analyzers
 
         private const string LocalizerInterface = "NosCore.Shared.I18N.ILogLanguageLocalizer<T>";
         private const string LoggerExtensions = "Microsoft.Extensions.Logging.LoggerExtensions";
+        private const string Logger = "Microsoft.Extensions.Logging.ILogger";
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 
@@ -94,13 +96,26 @@ namespace NosCore.Analyzers.Analyzers
 
             var method = invocation.TargetMethod;
             var isFormat = method.ContainingType.SpecialType == SpecialType.System_String && method.Name == "Format" && parameter.Name == "format";
-            var isLog = method.ContainingType.ToDisplayString() == LoggerExtensions && parameter.Name == "message";
+            var isLog = parameter.Name == "message"
+                && (method.ContainingType.ToDisplayString() == LoggerExtensions || ExtendsLogger(method, parameter));
             if (!isFormat && !isLog)
             {
                 return (null, false);
             }
 
             return (CountArguments(invocation.Arguments.Where(a => a.Parameter != null && a.Parameter.Ordinal > parameter.Ordinal)), isLog);
+        }
+
+        // A project's own logging extensions, such as overloads taking a LocalizedString, are checked like the
+        // framework's when they extend ILogger, name their template "message" and take nothing after it but the
+        // params array of its arguments.
+        private static bool ExtendsLogger(IMethodSymbol method, IParameterSymbol message)
+        {
+            var definition = method.ReducedFrom ?? method;
+            var last = method.Parameters[method.Parameters.Length - 1];
+            return definition.IsExtensionMethod && definition.Parameters.Length > 0
+                && definition.Parameters[0].Type.ToDisplayString() == Logger
+                && last.IsParams && last.Ordinal == message.Ordinal + 1;
         }
 
         private static int? CountArguments(IEnumerable<IArgumentOperation> arguments)
@@ -149,40 +164,20 @@ namespace NosCore.Analyzers.Analyzers
         {
             var result = new Dictionary<string, Placeholders>(StringComparer.Ordinal);
             var conflicting = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var file in files.Where(f => IsNeutralResx(f.Path)))
+            foreach (var file in files)
             {
-                var text = file.GetText(token)?.ToString();
-                if (string.IsNullOrEmpty(text))
+                var entries = IsNeutralResx(file.Path) ? ReadResx(file, token)
+                    : IsNeutralJson(file.Path) ? ReadJson(file, token)
+                    : Enumerable.Empty<KeyValuePair<string, string>>();
+                foreach (var entry in entries)
                 {
-                    continue;
-                }
-
-                XDocument document;
-                try
-                {
-                    document = XDocument.Parse(text);
-                }
-                catch (System.Xml.XmlException)
-                {
-                    continue;
-                }
-
-                foreach (var data in document.Root?.Elements("data") ?? Enumerable.Empty<XElement>())
-                {
-                    var name = data.Attribute("name")?.Value;
-                    var value = data.Element("value")?.Value;
-                    if (name == null || value == null || data.Attribute("type") != null)
+                    var placeholders = CountPlaceholders(entry.Value);
+                    if (result.TryGetValue(entry.Key, out var existing) && existing != placeholders)
                     {
-                        continue;
+                        conflicting.Add(entry.Key);
                     }
 
-                    var placeholders = CountPlaceholders(value);
-                    if (result.TryGetValue(name, out var existing) && existing != placeholders)
-                    {
-                        conflicting.Add(name);
-                    }
-
-                    result[name] = placeholders;
+                    result[entry.Key] = placeholders;
                 }
             }
 
@@ -193,6 +188,64 @@ namespace NosCore.Analyzers.Analyzers
 
             return result;
         }
+
+        private static IEnumerable<KeyValuePair<string, string>> ReadResx(AdditionalText file, System.Threading.CancellationToken token)
+        {
+            var text = file.GetText(token)?.ToString();
+            if (string.IsNullOrEmpty(text))
+            {
+                return Enumerable.Empty<KeyValuePair<string, string>>();
+            }
+
+            XDocument document;
+            try
+            {
+                document = XDocument.Parse(text);
+            }
+            catch (System.Xml.XmlException)
+            {
+                return Enumerable.Empty<KeyValuePair<string, string>>();
+            }
+
+            var result = new List<KeyValuePair<string, string>>();
+            foreach (var data in document.Root?.Elements("data") ?? Enumerable.Empty<XElement>())
+            {
+                if (data.Attribute("name")?.Value is { } name && data.Element("value")?.Value is { } value
+                    && data.Attribute("type") == null)
+                {
+                    result.Add(new KeyValuePair<string, string>(name, value));
+                }
+            }
+
+            return result;
+        }
+
+        // A translation entry is either its text or an object whose "text" member is the text.
+        private static IEnumerable<KeyValuePair<string, string>> ReadJson(AdditionalText file, System.Threading.CancellationToken token)
+        {
+            var text = file.GetText(token)?.ToString();
+            if (text is not { Length: > 0 } || !(JsonReader.TryParse(text, out var root) && root is Dictionary<string, object?> entries))
+            {
+                return Enumerable.Empty<KeyValuePair<string, string>>();
+            }
+
+            var result = new List<KeyValuePair<string, string>>();
+            foreach (var entry in entries)
+            {
+                var value = entry.Value is Dictionary<string, object?> annotated && annotated.TryGetValue("text", out var inner)
+                    ? inner
+                    : entry.Value;
+                if (value is string message)
+                {
+                    result.Add(new KeyValuePair<string, string>(entry.Key, message));
+                }
+            }
+
+            return result;
+        }
+
+        private static bool IsNeutralJson(string path) =>
+            string.Equals(Path.GetFileName(path), "en.json", StringComparison.OrdinalIgnoreCase);
 
         private static bool IsNeutralResx(string path)
         {
