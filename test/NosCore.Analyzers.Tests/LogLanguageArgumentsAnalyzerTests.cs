@@ -42,6 +42,7 @@ namespace Microsoft.Extensions.Logging
 public static class LocalizedLoggerExtensions
 {{
     public static void LogWarning(this ILogger logger, LocalizedString message, params object[] args) {{ }}
+    public static void LogWithTag(this ILogger logger, LocalizedString message, string tag, params object[] args) {{ }}
 }}
 
 public enum LogLanguageKey {{ NONE, TWO, NAMED, REPEAT, MISSING }}
@@ -144,6 +145,34 @@ public class Program
         {
             const string statement = "logger.LogWarning(logLanguage[LogLanguageKey.TWO], 1)";
             await VerifyAsync(statement, Expect(statement, "logLanguage[LogLanguageKey.TWO]", "TWO", 2, 1));
+        }
+
+        [TestMethod]
+        public async Task AnExtensionWithAParameterAfterTheMessageIsNotChecked()
+        {
+            await VerifyAsync("logger.LogWithTag(logLanguage[LogLanguageKey.TWO], \"tag\", 1, 2)");
+        }
+
+        [TestMethod]
+        [DataRow(@"{ ""NONE"": ""Item\q"" }")]
+        [DataRow(@"{ ""NONE"": Item }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""DEEP"": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] }")]
+        public async Task InvalidJsonIsIgnored(string json)
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("en.json", json));
+            await test.RunAsync();
+        }
+
+        [TestMethod]
+        public async Task JsonEscapesAndLiteralsAreRead()
+        {
+            const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
+            var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
+            test.TestState.AdditionalFiles.Add(("en.json", @"{ ""NONE"": ""Item \"" \\ \/ found."", ""COUNT"": -1.5e3, ""FLAG"": true, ""EMPTY"": null }"));
+            test.ExpectedDiagnostics.Add(Expect(statement, "logLanguage[LogLanguageKey.NONE]", "NONE", 0, 2));
+            await test.RunAsync();
         }
 
         [TestMethod]

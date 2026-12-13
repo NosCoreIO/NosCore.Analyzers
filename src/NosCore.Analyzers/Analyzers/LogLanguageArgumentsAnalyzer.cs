@@ -97,7 +97,7 @@ namespace NosCore.Analyzers.Analyzers
             var method = invocation.TargetMethod;
             var isFormat = method.ContainingType.SpecialType == SpecialType.System_String && method.Name == "Format" && parameter.Name == "format";
             var isLog = parameter.Name == "message"
-                && (method.ContainingType.ToDisplayString() == LoggerExtensions || ExtendsLogger(method));
+                && (method.ContainingType.ToDisplayString() == LoggerExtensions || ExtendsLogger(method, parameter));
             if (!isFormat && !isLog)
             {
                 return (null, false);
@@ -107,12 +107,15 @@ namespace NosCore.Analyzers.Analyzers
         }
 
         // A project's own logging extensions, such as overloads taking a LocalizedString, are checked like the
-        // framework's as long as they extend ILogger and name their template "message".
-        private static bool ExtendsLogger(IMethodSymbol method)
+        // framework's when they extend ILogger, name their template "message" and take nothing after it but the
+        // params array of its arguments.
+        private static bool ExtendsLogger(IMethodSymbol method, IParameterSymbol message)
         {
             var definition = method.ReducedFrom ?? method;
+            var last = method.Parameters[method.Parameters.Length - 1];
             return definition.IsExtensionMethod && definition.Parameters.Length > 0
-                && definition.Parameters[0].Type.ToDisplayString() == Logger;
+                && definition.Parameters[0].Type.ToDisplayString() == Logger
+                && last.IsParams && last.Ordinal == message.Ordinal + 1;
         }
 
         private static int? CountArguments(IEnumerable<IArgumentOperation> arguments)

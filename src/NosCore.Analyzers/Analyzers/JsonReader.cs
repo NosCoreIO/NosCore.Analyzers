@@ -11,8 +11,11 @@ namespace NosCore.Analyzers.Analyzers
     /// </summary>
     internal sealed class JsonReader
     {
+        private const int MaxDepth = 64;
+
         private readonly string _text;
         private int _position;
+        private int _depth;
 
         private JsonReader(string text) => _text = text;
 
@@ -41,9 +44,16 @@ namespace NosCore.Analyzers.Analyzers
             switch (_text[_position])
             {
                 case '{':
-                    return TryReadObject(out value);
                 case '[':
-                    return TryReadArray(out value);
+                    if (_depth >= MaxDepth)
+                    {
+                        return false;
+                    }
+
+                    _depth++;
+                    var read = _text[_position] == '{' ? TryReadObject(out value) : TryReadArray(out value);
+                    _depth--;
+                    return read;
                 case '"':
                     var ok = TryReadString(out var text);
                     value = text;
@@ -172,6 +182,9 @@ namespace NosCore.Analyzers.Analyzers
                 var escape = _text[_position++];
                 switch (escape)
                 {
+                    case '"': builder.Append('"'); break;
+                    case '\\': builder.Append('\\'); break;
+                    case '/': builder.Append('/'); break;
                     case 'b': builder.Append('\b'); break;
                     case 'f': builder.Append('\f'); break;
                     case 'n': builder.Append('\n'); break;
@@ -188,8 +201,7 @@ namespace NosCore.Analyzers.Analyzers
                         _position += 4;
                         break;
                     default:
-                        builder.Append(escape);
-                        break;
+                        return false;
                 }
             }
 
@@ -206,8 +218,14 @@ namespace NosCore.Analyzers.Analyzers
 
             var literal = _text.Substring(start, _position - start);
             value = literal == "null" ? null : literal;
-            return literal.Length > 0;
+            return literal is "null" or "true" or "false" || IsNumber(literal);
         }
+
+        private static bool IsNumber(string literal) =>
+            double.TryParse(literal, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent,
+                CultureInfo.InvariantCulture, out _)
+            && literal[literal.Length - 1] is >= '0' and <= '9'
+            && !literal.StartsWith("+", System.StringComparison.Ordinal);
 
         private bool Peek(char c) => _position < _text.Length && _text[_position] == c;
 
