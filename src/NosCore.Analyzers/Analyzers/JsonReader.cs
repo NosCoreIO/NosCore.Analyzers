@@ -221,11 +221,59 @@ namespace NosCore.Analyzers.Analyzers
             return literal is "null" or "true" or "false" || IsNumber(literal);
         }
 
-        private static bool IsNumber(string literal) =>
-            double.TryParse(literal, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent,
-                CultureInfo.InvariantCulture, out _)
-            && literal[literal.Length - 1] is >= '0' and <= '9'
-            && !literal.StartsWith("+", System.StringComparison.Ordinal);
+        private static bool IsNumber(string literal)
+        {
+            var i = 0;
+            if (i < literal.Length && literal[i] == '-')
+            {
+                i++;
+            }
+
+            if (i < literal.Length && literal[i] == '0')
+            {
+                i++;
+            }
+            else if (!SkipDigits(literal, ref i))
+            {
+                return false;
+            }
+
+            if (i < literal.Length && literal[i] == '.')
+            {
+                i++;
+                if (!SkipDigits(literal, ref i))
+                {
+                    return false;
+                }
+            }
+
+            if (i < literal.Length && literal[i] is 'e' or 'E')
+            {
+                i++;
+                if (i < literal.Length && literal[i] is '+' or '-')
+                {
+                    i++;
+                }
+
+                if (!SkipDigits(literal, ref i))
+                {
+                    return false;
+                }
+            }
+
+            return i == literal.Length;
+        }
+
+        private static bool SkipDigits(string literal, ref int i)
+        {
+            var start = i;
+            while (i < literal.Length && literal[i] is >= '0' and <= '9')
+            {
+                i++;
+            }
+
+            return i > start;
+        }
 
         private bool Peek(char c) => _position < _text.Length && _text[_position] == c;
 
