@@ -156,6 +156,11 @@ public class Program
         [TestMethod]
         [DataRow(@"{ ""NONE"": ""Item\q"" }")]
         [DataRow(@"{ ""NONE"": Item }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""COUNT"": 01 }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""COUNT"": .5 }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""COUNT"": 1. }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""COUNT"": +1 }")]
+        [DataRow(@"{ ""NONE"": ""Item not found."", ""COUNT"": 1e }")]
         [DataRow(@"{ ""NONE"": ""Item not found."", ""DEEP"": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] }")]
         public async Task InvalidJsonIsIgnored(string json)
         {
@@ -170,7 +175,7 @@ public class Program
         {
             const string statement = "logger.LogError(logLanguage[LogLanguageKey.NONE], 1, 2)";
             var test = new VerifyCS.Test { TestCode = string.Format(Source, statement) };
-            test.TestState.AdditionalFiles.Add(("en.json", @"{ ""NONE"": ""Item \"" \\ \/ found."", ""COUNT"": -1.5e3, ""FLAG"": true, ""EMPTY"": null }"));
+            test.TestState.AdditionalFiles.Add(("en.json", @"{ ""NONE"": ""Item \"" \\ \/ found."", ""COUNT"": -1.5e3, ""ZERO"": 0, ""HALF"": -0.25E+2, ""FLAG"": true, ""EMPTY"": null }"));
             test.ExpectedDiagnostics.Add(Expect(statement, "logLanguage[LogLanguageKey.NONE]", "NONE", 0, 2));
             await test.RunAsync();
         }
