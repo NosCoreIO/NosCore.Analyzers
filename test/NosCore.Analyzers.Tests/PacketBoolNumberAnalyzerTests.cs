@@ -8,14 +8,7 @@ namespace NosCore.Analyzers.Tests
     [TestClass]
     public class PacketBoolNumberAnalyzerTests
     {
-        private const string Source = @"
-using NosCore.Packets.Attributes;
-
-namespace NosCore.Packets.Attributes
-{{
-    public class PacketIndexAttribute : System.Attribute {{ public PacketIndexAttribute(int index) {{ }} }}
-}}
-
+        private const string Source = PacketStubs.PacketIndexAttribute + @"
 public enum Side {{ Left, Right }}
 
 public class InfoPacket
