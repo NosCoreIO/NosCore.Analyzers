@@ -8,14 +8,7 @@ namespace NosCore.Analyzers.Tests
     [TestClass]
     public class PacketMinusOneAnalyzerTests
     {
-        private const string Source = @"
-using NosCore.Packets.Attributes;
-
-namespace NosCore.Packets.Attributes
-{{
-    public class PacketIndexAttribute : System.Attribute {{ public PacketIndexAttribute(int index) {{ }} }}
-}}
-
+        private const string Source = PacketStubs.PacketIndexAttribute + @"
 public class InfoPacket
 {{
     [PacketIndex(0)] public long? VisualId {{ get; set; }}
