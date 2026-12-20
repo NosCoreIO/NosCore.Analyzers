@@ -1,3 +1,5 @@
+#nullable enable
+
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using VerifyCS = NosCore.Analyzers.Test.CSharpAnalyzerVerifier<
@@ -52,7 +54,7 @@ namespace NosCore.Dao.Interfaces
     }}
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("await _dao.TryInsertOrUpdateAsync(new List<Row>());", "_dao.TryInsertOrUpdateAsync(new List<Row>())", "TryInsertOrUpdateAsync")]
         [DataRow("await _dao.TryDeleteAsync(1);", "_dao.TryDeleteAsync(1)", "TryDeleteAsync")]
         [DataRow("await _store.TryDeleteAsync(1);", "_store.TryDeleteAsync(1)", "TryDeleteAsync")]
@@ -71,7 +73,7 @@ namespace NosCore.Dao.Interfaces
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, statement), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("if (!await _dao.TryInsertOrUpdateAsync(new List<Row>())) { return; }")]
         [DataRow("var deleted = await _dao.TryDeleteAsync(1);")]
         [DataRow("_ = await _dao.TryDeleteAsync(1);")]

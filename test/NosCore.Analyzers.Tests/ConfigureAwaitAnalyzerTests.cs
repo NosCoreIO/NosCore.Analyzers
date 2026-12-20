@@ -19,7 +19,7 @@ public class Program
     }}
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("await task.ConfigureAwait(false)", 15)]
         [DataRow("await valueTask.ConfigureAwait(false)", 15)]
         [DataRow("await result.ConfigureAwait(true)", 15)]

@@ -28,7 +28,7 @@ public class Program
 
         private const int Line = 21;
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("VisualId", "-1", "-1")]
         [DataRow("PositionX", "-1", "-1")]
         [DataRow("PositionX", "x ?? -1", "-1")]
@@ -40,7 +40,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, property, value), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("PositionX", "null")]
         [DataRow("PositionX", "x")]
         [DataRow("VisualId", "id - 1")]

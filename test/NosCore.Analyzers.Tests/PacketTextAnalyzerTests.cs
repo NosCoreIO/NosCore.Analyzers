@@ -25,7 +25,7 @@ public class Program
     public string Run(int id) => {0};
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("\"say 1 2 0 hello\"", "say")]
         [DataRow("\"n_inv 2 2089 0 9679|2|0\"", "n_inv")]
         [DataRow("$\"say 1 {id} 0 hello\"", "say")]
@@ -35,7 +35,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, expression), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("\"say hello to everyone\"")]
         [DataRow("\"say 1\"")]
         [DataRow("\"0 1 2 3 5 9\"")]

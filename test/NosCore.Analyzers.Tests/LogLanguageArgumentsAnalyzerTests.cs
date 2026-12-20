@@ -91,7 +91,7 @@ public class Program
                 .WithArguments($"LogLanguageKey.{key}", expected, given);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("logger.LogError(logLanguage[LogLanguageKey.TWO], 1, 2)")]
         [DataRow("logger.LogError(e, logLanguage[LogLanguageKey.TWO], 1, 2)")]
         [DataRow("logger.LogError(logLanguage[LogLanguageKey.NONE])")]
@@ -256,7 +256,7 @@ public class Program
             await test.RunAsync();
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("no placeholder", 0, 0)]
         [DataRow("{0} and {1}", 2, 2)]
         [DataRow("{1} only", 2, 1)]

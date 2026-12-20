@@ -14,7 +14,7 @@ public class Program
     public string Run(string text) => {0};
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("text.Replace(' ', '^')", "^")]
         [DataRow("text.Replace(\" \", \"^\")", "^")]
         [DataRow("text.Replace(' ', '|')", "|")]
@@ -26,7 +26,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, expression), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("text.Replace(' ', '_')")]
         [DataRow("text.Replace('^', ' ')")]
         [DataRow("text.Replace(\"a\", \"^\")")]

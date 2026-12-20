@@ -31,7 +31,7 @@ public class Program
     }}
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("logger.LogInformation(\"Arena failed\")", "\"Arena failed\"", "LogInformation")]
         [DataRow("logger.LogError(exception, \"Arena failed\")", "\"Arena failed\"", "LogError")]
         [DataRow("logger.LogInformation($\"{key} [Y/n]\")", "$\"{key} [Y/n]\"", "LogInformation")]
@@ -44,7 +44,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, statement), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("logger.LogInformation(key)")]
         [DataRow("logger.LogInformation(key, id)")]
         [DataRow("logger.LogError(exception, key)")]

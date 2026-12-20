@@ -59,7 +59,7 @@ namespace Microsoft.EntityFrameworkCore
             return VerifyCS.VerifyAnalyzerAsync(string.Format(Source, statement), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("rows.Where(r => r.Item.Name == \"a\")")]
         [DataRow("rows.Select(r => r.Item.Name.Length)")]
         [DataRow("rows.OrderBy(r => r.Item.Name).ThenBy(r => r.Item.Name.Length)")]
@@ -83,7 +83,7 @@ namespace Microsoft.EntityFrameworkCore
             await VerifyAsync("rows.Select(r => NameOf(r.Item))", "CS8604", "r.Item", true, "item", "string Program.NameOf(Item item)");
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("list.Where(r => r.Item.Name == \"a\")")]
         [DataRow("rows.AsEnumerable().Select(r => r.Item.Name.Length)")]
         [DataRow("Run(r => r.Item.Name)")]

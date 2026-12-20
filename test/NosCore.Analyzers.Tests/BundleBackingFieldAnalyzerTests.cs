@@ -30,7 +30,7 @@ public struct NotABundle
     public int Level {{ get; set; }}
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("private int _count;", "_count")]
         [DataRow("private static readonly object Cache = new();", "Cache")]
         [DataRow("public int Level { get; set; }", "Level")]
@@ -43,7 +43,7 @@ public struct NotABundle
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, member), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("public short MapX => PositionX;")]
         [DataRow("private const int Max = 3;")]
         [DataRow("public int Twice() => PositionX * 2;")]

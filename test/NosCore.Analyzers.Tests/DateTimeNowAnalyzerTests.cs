@@ -16,7 +16,7 @@ public class Program
     public object Read() => {0};
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("DateTime.Now", "DateTime", "Now")]
         [DataRow("DateTime.UtcNow", "DateTime", "UtcNow")]
         [DataRow("DateTime.Today", "DateTime", "Today")]
@@ -42,7 +42,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(source, expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("DateTime.MinValue")]
         [DataRow("new DateTime(2020, 1, 1).Date")]
         [DataRow("DateTime.Now2")]

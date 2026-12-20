@@ -17,7 +17,7 @@ public class Program
 }}
 namespace NosCore.Shared.Helpers {{ public class RandomHelper {{ public static RandomHelper Instance => null; }} }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Random.Shared", "Random.Shared")]
         [DataRow("new Random()", "new Random")]
         [DataRow("new Random(42)", "new Random")]
@@ -28,7 +28,7 @@ namespace NosCore.Shared.Helpers {{ public class RandomHelper {{ public static R
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, expression), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("nameof(Random.Shared)")]
         [DataRow("typeof(Random)")]
         [DataRow("new object()")]
