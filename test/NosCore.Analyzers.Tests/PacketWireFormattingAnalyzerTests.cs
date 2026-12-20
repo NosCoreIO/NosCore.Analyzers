@@ -34,7 +34,7 @@ public class Program
 
         private static int Column(string packet, string property) => 26 + packet.Length + $" {{ {property} = ".Length;
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("text.Replace('^', ' ')")]
         [DataRow("text.Replace(\".\", \"|\")")]
         [DataRow("string.Join(\"|\", values)")]
@@ -51,7 +51,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, "MlinfoPacket", "Names", value), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("MlinfoPacket", "Names", "text")]
         [DataRow("MlinfoPacket", "Names", "text.Replace('a', 'b')")]
         [DataRow("MlinfoPacket", "Names", "text.Replace(' ', '^')")]

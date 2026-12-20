@@ -23,7 +23,7 @@ public class Program
     public object Run(string name) => {0};
 }}";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = \"Welcome\" }", "\"Welcome\"")]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = $\"Hello {name}\" }", "$\"Hello {name}\"")]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = name.Length > 0 ? name : \"Welcome\" }", "name.Length > 0 ? name : \"Welcome\"")]
@@ -34,7 +34,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, expression), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = name }")]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = name.Length > 0 ? name : \"-\" }")]
         [DataRow("new NosCore.Packets.ServerPackets.Chats.SayPacket { Message = $\"[{name}]:{name}\" }")]

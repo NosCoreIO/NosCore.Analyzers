@@ -31,7 +31,7 @@ public class Program
 
         private const int Line = 24;
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Count", "flag ? 1 : 0")]
         [DataRow("Count", "flag ? 0 : 1")]
         [DataRow("Status", "(byte)(flag ? 1 : 0)")]
@@ -43,7 +43,7 @@ public class Program
             await VerifyCS.VerifyAnalyzerAsync(string.Format(Source, property, value), expected);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("Enabled", "flag")]
         [DataRow("Count", "flag ? a : 0")]
         [DataRow("Count", "flag ? 2 : 1")]
