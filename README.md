@@ -49,6 +49,7 @@ them the rule does not run. An `en.json` entry is either the text or an object w
 | `NosCorePacketText` | A string that is a packet line, starting with a known header and followed by mostly numeric fields |
 | `NosCorePacketWireFormat` | A packet property given a value joined or separated by hand with a packet separator |
 | `NosCoreBundleBackingField` | A field declared on a `[ComponentBundle]` struct instead of state kept in a component |
+| `NosCoreOtherPlayerWrite` | A property set on a player found through the session registry, outside `OnPlayersMapAsync` or `TryWithPartnerAsync` |
 | `NosCoreIgnoredDaoResult` | A DAO write whose result is discarded |
 | `NosCorePacketBoolNumber` | A packet property given a boolean written as `1`/`0` (`flag ? 1 : 0`, `Convert.ToInt32(flag)`) instead of declared `bool` |
 | `NosCorePacketMinusOne` | A nullable packet property given `-1`, which is what the serializer already writes for `null` |
